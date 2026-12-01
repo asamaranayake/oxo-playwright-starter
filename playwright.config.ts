@@ -20,14 +20,18 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
   projects: [
+    // Logs in once per run and saves playwright/.auth/<role>.json (see tests/auth.setup.ts)
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
     },
     // Cross-browser + mobile. `npm test` runs chromium only; `npm run test:all` runs everything.
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      dependencies: ['setup'],
     },
     {
       name: 'mobile-chrome',
