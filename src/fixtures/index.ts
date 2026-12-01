@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { ToolshopApi } from '../api/ToolshopApi';
 import { LoginPage, AccountPage, ProductListPage, ProductDetailPage, CheckoutPage } from '../pages';
 
 /**
@@ -11,6 +12,8 @@ type PageFixtures = {
   productList: ProductListPage;
   productDetail: ProductDetailPage;
   checkout: CheckoutPage;
+  /** Anonymous API client (call api.login(...) to act as a user). */
+  api: ToolshopApi;
 };
 
 type WorkerFixtures = {
@@ -25,6 +28,7 @@ export const test = base.extend<PageFixtures, WorkerFixtures>({
   productList: async ({ page }, use) => use(new ProductListPage(page)),
   productDetail: async ({ page }, use) => use(new ProductDetailPage(page)),
   checkout: async ({ page }, use) => use(new CheckoutPage(page)),
+  api: async ({ request, apiURL }, use) => use(new ToolshopApi(request, apiURL)),
 
   apiURL: [process.env.API_URL ?? 'https://api.practicesoftwaretesting.com', { option: true, scope: 'worker' }],
 
