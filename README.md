@@ -49,7 +49,8 @@ git checkout day1-checkpoint-2
 ## Useful commands
 
 ```bash
-npm test                 # all tests
+npm test                 # all tests, Chromium only
+npm run test:all         # Chromium + Firefox + mobile (from day2-checkpoint-2)
 npm run test:ui          # UI Mode (best for learning and debugging)
 npm run test:headed      # watch the browser
 npm run test:flaky       # Day 1 "Spot the flake" exercise

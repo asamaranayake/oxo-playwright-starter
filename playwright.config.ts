@@ -24,5 +24,15 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    // Cross-browser + mobile. `npm test` runs chromium only; `npm run test:all` runs everything.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'mobile-chrome',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /02-fixtures/, // the product grid layout differs on mobile - keep it to one file
+    },
   ],
 });
