@@ -2,18 +2,41 @@ import { test, expect } from '@playwright/test';
 
 /**
  * Day 1 · Block 10:45 · Auto-waiting & web-first assertions.
- * Rule of the day: waitForTimeout is banned. Use expect(locator), expect.poll or toPass.
+ * No waitForTimeout anywhere. expect(locator) retries until the timeout.
  */
 test.describe('Web-first assertions', () => {
-  test.fixme('search "pliers" - every result name contains "pliers"', async ({ page }) => {
-    // TODO: search-query, search-submit, then assert on product-name
+  test('search updates the result list (auto-wait, no sleeps)', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('search-query').fill('pliers');
+    await page.getByTestId('search-submit').click();
+
+    // Retries until every visible name contains "Pliers"
+    const names = page.getByTestId('product-name');
+    await expect(names.first()).toContainText(/pliers/i);
+    await expect(async () => {
+      const texts = await names.allInnerTexts();
+      expect(texts.length).toBeGreaterThan(0);
+      for (const t of texts) expect(t.toLowerCase()).toContain('pliers');
+    }).toPass({ timeout: 10_000 });
   });
 
-  test.fixme('add "Combination Pliers" to the cart - badge shows 1', async ({ page }) => {
-    // TODO: open the product, add-to-cart, assert the toast and cart-quantity
+  test('adding to cart updates the cart badge (toHaveText)', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('product-name').filter({ hasText: 'Combination Pliers' }).click();
+
+    await expect(page.getByTestId('product-name')).toHaveText('Combination Pliers');
+    await page.getByTestId('add-to-cart').click();
+
+    await expect(page.getByRole('alert')).toContainText('added to shopping cart');
+    await expect(page.getByTestId('cart-quantity')).toHaveText('1');
   });
 
-  test.fixme('expect.poll - API returns products, home page shows 9', async ({ page, request }) => {
-    // TODO: poll GET {API_URL}/products?page=1 then assert 9 product names
+  test('expect.poll - wait for the API-backed product count', async ({ page, request }) => {
+    const api = process.env.API_URL ?? 'https://api.practicesoftwaretesting.com';
+    await expect
+      .poll(async () => (await (await request.get(`${api}/products?page=1`)).json()).data.length)
+      .toBeGreaterThan(0);
+    await page.goto('/');
+    await expect(page.getByTestId('product-name')).toHaveCount(9); // 9 per page
   });
 });
