@@ -11,7 +11,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // Locally: list + HTML. In CI: blob (for merging shards) + GitHub annotations.
+  reporter: process.env.CI ? [['blob'], ['github']] : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://practicesoftwaretesting.com',
     testIdAttribute: 'data-test', // Toolshop uses data-test="..." instead of data-testid

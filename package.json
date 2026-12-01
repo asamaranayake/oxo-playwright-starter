@@ -11,6 +11,8 @@
     "test:ui": "playwright test --ui",
     "test:smoke": "playwright test --grep @smoke",
     "report": "playwright show-report",
+    "test:shard1": "playwright test --project=chromium --shard=1/2",
+    "test:shard2": "playwright test --project=chromium --shard=2/2",
     "codegen": "playwright codegen https://practicesoftwaretesting.com",
     "typecheck": "tsc --noEmit"
   },
