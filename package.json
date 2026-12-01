@@ -1,0 +1,22 @@
+{
+  "name": "oxo-playwright-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TalentFirst Academy x OXO Tech - Playwright starter project (Toolshop)",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:flaky": "playwright test -c exercises/flaky.config.ts --repeat-each=5",
+    "test:ui": "playwright test --ui",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://practicesoftwaretesting.com",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "^22.0.0",
+    "dotenv": "^16.4.5",
+    "typescript": "^5.6.0"
+  }
+}
