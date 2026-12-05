@@ -6,7 +6,8 @@ import 'dotenv/config';
  * baseURL comes from .env so switching to a local Toolshop (Docker) is one line.
  */
 export default defineConfig({
-  testDir: './tests',
+  testDir: '.',
+  testMatch: ['**/tests/**/*.spec.ts', '**/exercises/**/*.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
