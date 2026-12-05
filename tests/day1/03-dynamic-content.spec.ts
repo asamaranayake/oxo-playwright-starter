@@ -13,7 +13,7 @@ test.describe('Search, filter and sort', () => {
     await page.goto('/');
 
     await page.getByLabel('Hammer', { exact: true }).check();
-    await expect(page.getByTestId('product-name').first()).toContainText(/hammer/i);
+    await expect(page.getByTestId('product-name').first()).toHaveText(/hammer/i);
 
     // Wait for the sorted response instead of sleeping
     const sorted = page.waitForResponse((r) => r.url().includes('sort=price,asc') && r.ok());

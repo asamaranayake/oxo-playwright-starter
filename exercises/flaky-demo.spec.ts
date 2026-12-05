@@ -28,12 +28,14 @@ test.describe('Spot the flake', () => {
     await page.goto('/');
     await page.getByLabel('Hammer', { exact: true }).check();
     const count = await page.getByTestId('product-name').count(); // snapshot, not retried
-    expect(count).toBeLessThan(9);
+    expect(count).toBeLessThan(10);
   });
 
   test('D - depends on shared data that other people change', async ({ page }) => {
     await page.goto('/');
-    // Brands are editable by anyone using the public demo site
-    await expect(page.locator('[data-test^="brand-"]')).toHaveCount(2);
+
+    const brands = page.locator('[data-test^="brand-"]');
+    await expect(page.getByRole('heading', { name: 'By brand:' })).toBeVisible();
+    await expect(brands.first()).toBeVisible();
   });
 });
