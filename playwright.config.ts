@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+// Why: loads .env into process.env, so BASE_URL / API_URL can change without editing code.
 import 'dotenv/config';
 
 /**
@@ -7,14 +8,23 @@ import 'dotenv/config';
  */
 export default defineConfig({
   testDir: './tests',
+  // What: tests inside one file also run in parallel, not just separate files.
+  // Why: faster runs, and it forces every test to be independent (no shared state between tests).
   fullyParallel: true,
+  // Why: a forgotten test.only would silently skip the rest of the suite. In CI that fails the run instead.
   forbidOnly: !!process.env.CI,
+  // Why: locally you want to SEE a flaky test (0 retries). In CI one or two retries absorb network noise;
+  // a test that only passes on retry is reported as 'flaky' and should still be fixed.
   retries: process.env.CI ? 2 : 0,
+  // Why: CI machines are small; 2 workers avoids timeouts. Locally Playwright uses half your CPU cores.
   workers: process.env.CI ? 2 : undefined,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
+    // What: page.goto('/') and page.goto('/auth/login') are resolved against this URL.
     baseURL: process.env.BASE_URL ?? 'https://practicesoftwaretesting.com',
     testIdAttribute: 'data-test', // Toolshop uses data-test="..." instead of data-testid
+    // Why: a trace (timeline, DOM snapshots, network) is recorded only when a test is retried,
+    // so passing runs stay fast but every flaky failure comes with full evidence. Open it with npx playwright show-trace.
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
