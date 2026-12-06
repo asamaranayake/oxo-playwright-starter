@@ -29,6 +29,7 @@ test.describe('Search, filter and sort', () => {
     await page.goto('/');
     const firstPage = await page.getByTestId('product-name').allInnerTexts();
 
+    // Why not.toHaveText(firstPage[0]): waits until the grid has changed, instead of sleeping.
     await page.getByTestId('pagination-next').click();
     await expect(page.getByTestId('product-name').first()).not.toHaveText(firstPage[0]);
   });
@@ -37,6 +38,7 @@ test.describe('Search, filter and sort', () => {
     await page.goto('/');
     await page.getByTestId('product-name').filter({ hasText: 'Combination Pliers' }).click();
 
+    // Why soft: a soft assertion records the failure and carries on, so one run reports every problem on the page.
     await expect.soft(page.getByTestId('product-name')).toHaveText('Combination Pliers');
     await expect.soft(page.getByTestId('unit-price')).toHaveText('14.15');
     await expect.soft(page.getByTestId('add-to-cart')).toBeEnabled();

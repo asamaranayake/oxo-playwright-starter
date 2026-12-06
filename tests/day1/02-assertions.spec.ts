@@ -13,6 +13,7 @@ test.describe('Web-first assertions', () => {
     // Retries until every visible name contains "Pliers"
     const names = page.getByTestId('product-name');
     await expect(names.first()).toContainText(/pliers/i);
+    // Why toPass: retries the whole block until every assertion inside passes. Always give it a timeout (default 0 = no limit).
     await expect(async () => {
       const texts = await names.allInnerTexts();
       expect(texts.length).toBeGreaterThan(0);
@@ -34,6 +35,7 @@ test.describe('Web-first assertions', () => {
   test('expect.poll - wait for the API-backed product count', async ({ page, request }) => {
     const api = process.env.API_URL ?? 'https://api.practicesoftwaretesting.com';
     await expect
+      // Why expect.poll: retries a non-locator value (here an API count) until it matches.
       .poll(async () => (await (await request.get(`${api}/products?page=1`)).json()).data.length)
       .toBeGreaterThan(0);
     await page.goto('/');
