@@ -5,9 +5,11 @@ import { test, expect } from '@playwright/test';
  * login -> search -> add 2 items -> cart total assertion -> checkout up to payment.
  * Uses customer2 so it does not collide with the Day 2 auth setup (customer).
  */
+// Why env with defaults: the same test runs against the public site or a local Toolshop by changing .env only.
 const email = process.env.CUSTOMER2_EMAIL ?? 'customer2@practicesoftwaretesting.com';
 const password = process.env.DEMO_PASSWORD ?? 'welcome01';
 
+// Why a helper: the same 'search -> open -> add' steps run twice. (On Day 2 this becomes page objects.)
 async function addToCart(page: import('@playwright/test').Page, search: string, name: string) {
   await page.getByTestId('nav-home').click();
   await page.getByTestId('search-query').fill(search);
@@ -37,6 +39,7 @@ test('E2E: login, add two products, check total, reach payment', async ({ page }
   await page.getByTestId('nav-cart').click();
   await expect(page.getByTestId('product-title')).toHaveCount(2);
   const total = Number((await page.getByTestId('cart-total').innerText()).replace(/[^0-9.]/g, ''));
+  // Why toBeCloseTo: floating-point money; compare to 2 decimals.
   expect(total).toBeCloseTo(p1 + p2, 2);
 
   // 5. Checkout up to payment

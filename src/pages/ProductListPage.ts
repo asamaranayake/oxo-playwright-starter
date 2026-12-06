@@ -1,6 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
+// Why a union type: sortBy('price-asc') becomes a compile error instead of a flaky test.
 export type SortOption = 'name,asc' | 'name,desc' | 'price,asc' | 'price,desc';
 
 /** Home page: search, filters, sort, product grid, pagination. */
@@ -25,27 +26,33 @@ export class ProductListPage extends BasePage {
     this.noResults = page.getByTestId('no-results');
   }
 
+  // What: fills the search box and submits. The test then asserts on productNames (web-first, auto-retrying).
   async search(term: string): Promise<void> {
     await this.searchBox.fill(term);
     await this.searchButton.click();
   }
 
   async filterByCategory(name: string): Promise<void> {
+    // Why exact: true: without it 'Hand' would also match the 'Hand Tools' checkbox.
     await this.page.getByLabel(name, { exact: true }).check();
   }
 
   /** Selects a sort option and waits for the sorted API response. */
   async sortBy(option: SortOption): Promise<void> {
+    // Why: start waiting for the sorted API call BEFORE selecting, otherwise a fast response can be missed.
+    // After 'await response' the grid shows sorted data, so every test that sorts gets a stable page without sleeps.
     const response = this.page.waitForResponse((r) => r.url().includes(`sort=${option}`) && r.ok());
     await this.sort.selectOption(option);
     await response;
   }
 
+  // Why exact: true below: there are several 'Claw Hammer ...' products; exact picks the one we mean.
   async openProduct(name: string): Promise<void> {
     await this.page.getByRole('heading', { name, exact: true }).click();
   }
 
   async prices(): Promise<number[]> {
+    // What: '$14.15' -> 14.15. Returning numbers lets the test check sorting with plain expect().
     const texts = await this.productPrices.allInnerTexts();
     return texts.map((t) => Number(t.replace(/[^0-9.]/g, '')));
   }
