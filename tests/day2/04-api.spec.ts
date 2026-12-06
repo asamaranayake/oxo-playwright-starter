@@ -10,6 +10,7 @@ import { users } from '../../src/data/users';
 test.describe('GET /products', () => {
   test('returns a paginated list with the expected shape', async ({ api }) => {
     const res = await api.products({ page: 1 });
+    // Why toBeOK(): passes for any 2xx and prints the response body when it fails (a bare status check does not).
     expect(res).toBeOK();
     const body: Page<Product> = await res.json();
 
@@ -17,6 +18,7 @@ test.describe('GET /products', () => {
     expect(body.per_page).toBe(9);
     expect(body.data).toHaveLength(9);
     for (const p of body.data) {
+      // Why toMatchObject: checks only the fields we list; extra fields Toolshop adds later do not break the test.
       expect(p).toMatchObject({
         id: expect.any(String),
         name: expect.any(String),
@@ -37,6 +39,7 @@ test.describe('GET /products', () => {
     expect(body.data.map((p) => p.name)).toContain('Combination Pliers');
   });
 
+  // Why test the unhappy path: an API that never says 404 is as broken as one that never says 200.
   test('unknown product returns 404', async ({ api }) => {
     const res = await api.product('does-not-exist');
     expect(res.status()).toBe(404);
@@ -45,6 +48,7 @@ test.describe('GET /products', () => {
 
 test.describe('Auth headers', () => {
   test('GET /users/me without a token is 401', async ({ api }) => {
+    // Why: proves /users/me is protected. Without a token the API must refuse.
     expect((await api.me()).status()).toBe(401);
   });
 
@@ -59,6 +63,7 @@ test.describe('Auth headers', () => {
 test.describe('POST / PUT / DELETE /brands (admin)', () => {
   test('full CRUD lifecycle on a brand we own', async ({ api }) => {
     await api.login(users.admin.email, users.admin.password);
+    // Why unique: the public API rejects a duplicate slug (422). Worker index + time keeps parallel runs apart.
     const slug = `oxo-${test.info().workerIndex}-${Date.now()}`; // unique -> parallel-safe
 
     // POST
@@ -74,6 +79,7 @@ test.describe('POST / PUT / DELETE /brands (admin)', () => {
 
       // GET
       expect(await (await api.brand(id)).json()).toMatchObject({ id, name: 'OXO Training Brand (edited)' });
+    // Why finally: the DELETE runs even if an assertion above failed, so we never leave junk brands on the shared site.
     } finally {
       // DELETE - always clean up, even if an assertion above failed
       expect((await api.deleteBrand(id)).status()).toBe(204);
@@ -83,6 +89,7 @@ test.describe('POST / PUT / DELETE /brands (admin)', () => {
 });
 
 test.describe('Carts', () => {
+  // What: arrange -> act -> read back -> clean up, all through the API (no browser, milliseconds).
   test('create a cart, add an item, read it back, delete it', async ({ api, catalogue }) => {
     const product = catalogue[0];
     const cartId = await api.createCart();

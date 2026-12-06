@@ -19,14 +19,17 @@ export class ProductDetailPage extends BasePage {
     this.increaseQuantity = page.getByTestId('increase-quantity');
     this.addToCartButton = page.getByTestId('add-to-cart');
     this.addToFavorites = page.getByTestId('add-to-favorites');
+    // What: the 'Product added to shopping cart' pop-up. getByRole('alert') matches how users and screen readers see it.
     this.toast = page.getByRole('alert');
   }
 
+  // Why a separate goto: product URLs need an id (a ULID that changes when Toolshop reseeds), so tests take it from the API.
   async gotoProduct(id: string): Promise<void> {
     await this.page.goto(`/product/${id}`);
   }
 
   async price(): Promise<number> {
+    // What: unit-price shows just the number (e.g. '14.15'), so Number() is enough here.
     return Number(await this.unitPrice.innerText());
   }
 

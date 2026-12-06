@@ -1,6 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
+// Why an interface: fillAddress() takes ONE typed object instead of six strings, and the data lives in src/data/addresses.ts.
 export interface Address {
   country: string; // ISO code, e.g. 'NL'
   postalCode: string;
@@ -26,12 +27,14 @@ export class CheckoutPage extends BasePage {
     this.itemTitles = page.getByTestId('product-title');
     this.linePrices = page.getByTestId('line-price');
     this.total = page.getByTestId('cart-total');
+    // What: the wizard has one 'Proceed to checkout' button per step: proceed-1 (cart), -2 (sign in), -3 (address).
     this.proceedFromCart = page.getByTestId('proceed-1');
     this.proceedFromSignIn = page.getByTestId('proceed-2');
     this.proceedFromAddress = page.getByTestId('proceed-3');
     this.paymentMethod = page.getByTestId('payment-method');
   }
 
+  // Why return a number: the test can compare money with toBeCloseTo(expected, 2) and avoid rounding issues.
   async totalAmount(): Promise<number> {
     return Number((await this.total.innerText()).replace(/[^0-9.]/g, ''));
   }
@@ -46,6 +49,7 @@ export class CheckoutPage extends BasePage {
   }
 
   /** Logged-in flow: cart -> (already signed in) -> address -> payment step. */
+  // Why two levels: goToPayment() is the happy-path journey; fillAddress() stays public for address-validation tests.
   async goToPayment(address: Address): Promise<void> {
     await this.proceedFromCart.click();
     await this.proceedFromSignIn.click();
