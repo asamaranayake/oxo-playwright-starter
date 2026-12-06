@@ -13,9 +13,11 @@ test('sorted prices after filtering (POM version)', async ({ page }) => {
   await products.goto();
   await products.filterByCategory('Hammer');
   await expect(products.productNames.first()).toContainText(/hammer/i);
+  // Note: sortBy() already waits for the sorted API response, so the next line reads a stable grid.
   await products.sortBy('price,asc');
 
   const prices = await products.prices();
+  // Why [...prices]: sort() changes the array in place; we sort a copy and compare it with the original order.
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
 });
 
@@ -27,6 +29,7 @@ test('E2E mini-project (POM version)', async ({ page }) => {
   const checkout = new CheckoutPage(page);
 
   await login.goto();
+  // Why customer2: the auth setup logs in as 'customer'. A different account keeps the two from interfering.
   await login.login(users.customer2.email, users.customer2.password);
   await expect(account.title).toHaveText('My account');
 
@@ -44,6 +47,7 @@ test('E2E mini-project (POM version)', async ({ page }) => {
 
   await products.header.openCart();
   await expect(checkout.itemTitles).toHaveCount(2);
+  // Why toBeCloseTo: money as floating point (0.1 + 0.2 !== 0.3); 2 = compare to 2 decimals.
   expect(await checkout.totalAmount()).toBeCloseTo(expectedTotal, 2);
 
   await checkout.goToPayment(testAddress);
