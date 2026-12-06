@@ -1,3 +1,4 @@
+// Why rename to 'setup': only for readability. The 'setup' project in playwright.config.ts runs *.setup.ts files.
 import { test as setup, expect, request } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
@@ -19,7 +20,11 @@ setup('customer - log in through the UI', async ({ page }) => {
   const login = new LoginPage(page);
   await login.goto();
   await login.login(users.customer.email, users.customer.password);
+  // Why assert before saving: storageState must be saved only AFTER the app shows we are logged in;
+  // too early and the file is saved without the token.
   await expect(new AccountPage(page).title).toHaveText('My account');
+  // What: saves cookies + localStorage (Toolshop keeps the JWT in localStorage 'auth-token') to playwright/.auth/customer.json.
+  // That folder is in .gitignore: anyone with the file is logged in as that user.
   await page.context().storageState({ path: authFile('customer') });
 });
 
@@ -29,6 +34,7 @@ setup('admin - log in through the API (fast)', async ({ baseURL }) => {
   const token = await new ToolshopApi(ctx, apiURL).login(users.admin.email, users.admin.password);
   await ctx.dispose();
 
+  // Why build the file by hand: an API login has no browser, so we write the same JSON shape storageState() would write.
   const state = {
     cookies: [],
     origins: [{ origin: new URL(baseURL!).origin, localStorage: [{ name: 'auth-token', value: token }] }],

@@ -5,6 +5,7 @@ name: Playwright Tests
 on:
   push:
     branches: [main]
+  # Why: every pull request runs the suite, so a red build blocks the merge (a merge gate).
   pull_request:
   workflow_dispatch:
 
@@ -13,25 +14,33 @@ jobs:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
+      # Why: if one shard fails, the other keeps running, so you see every failure in one run.
       fail-fast: false
       matrix:
+        # What: two copies of this job run in parallel; each runs half of the tests (--shard below).
         shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          # Why: caches downloaded npm packages between runs, so npm ci is faster.
           cache: npm
+      # Why npm ci (not npm install): installs EXACTLY what package-lock.json says, same versions every run.
       - run: npm ci
+      # Why --with-deps: also installs the Linux libraries the browser needs on a fresh VM.
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=chromium --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
+        # Why: upload the report even when tests FAIL (that is when you need it most), unless the run was cancelled.
         if: ${{ !cancelled() }}
         with:
+          # What: each shard uploads its own blob report; the merge-reports job combines them.
           name: blob-report-${{ strategy.job-index }}
           path: blob-report
           retention-days: 1
 
+  # What: runs after all shards (needs: [test]) and merges their blob reports into ONE HTML report.
   merge-reports:
     if: ${{ !cancelled() }}
     needs: [test]
@@ -48,6 +57,7 @@ jobs:
           path: all-blob-reports
           pattern: blob-report-*
           merge-multiple: true
+      # What: blob reports from every shard -> one playwright-report/ folder, uploaded as an artifact.
       - run: npx playwright merge-reports --reporter html ./all-blob-reports
       - uses: actions/upload-artifact@v4
         with:

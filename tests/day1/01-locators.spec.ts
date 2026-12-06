@@ -6,6 +6,7 @@ import { test, expect } from '@playwright/test';
  * (testIdAttribute is set to "data-test" in playwright.config.ts, so getByTestId works on Toolshop.)
  */
 test.describe('Locator Golf - Toolshop home page', () => {
+  // Why beforeEach: every test in this describe starts on the home page; each test still gets its own fresh page.
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
   });
@@ -27,12 +28,14 @@ test.describe('Locator Golf - Toolshop home page', () => {
   });
 
   test('5. one product card - filter a list by text', async ({ page }) => {
+    // Why filter: narrow a list of cards to the one containing this text, instead of a fragile nth() index.
     const card = page.locator('a.card').filter({ hasText: 'Combination Pliers' });
     await expect(card).toHaveCount(1);
   });
 
   test('6. price inside that card - chaining', async ({ page }) => {
     const card = page.locator('a.card').filter({ hasText: 'Combination Pliers' });
+    // Why chaining: search for the price INSIDE that one card, so we cannot pick another product's price.
     await expect(card.getByTestId('product-price')).toContainText('14.15');
   });
 
