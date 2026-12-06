@@ -10,6 +10,7 @@ const heroku = process.env.HEROKU_URL ?? 'https://the-internet.herokuapp.com';
 test.describe('Station rotation', () => {
   test('Station 1 - iframes with frameLocator', async ({ page }) => {
     await page.goto(`${heroku}/iframe`);
+    // Why frameLocator: elements inside an iframe live in another document; page.locator() cannot see them.
     const editor = page.frameLocator('#mce_0_ifr').locator('body');
     await expect(editor).toBeVisible();
     // TinyMCE on this page is read-only, so we only read from the frame
@@ -19,6 +20,7 @@ test.describe('Station rotation', () => {
   test('Station 2 - JS dialogs (alert, confirm, prompt)', async ({ page }) => {
     await page.goto(`${heroku}/javascript_alerts`);
 
+    // Why BEFORE the click: Playwright auto-dismisses dialogs. Register the handler first, then trigger the dialog.
     page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: 'Click for JS Alert' }).click();
     await expect(page.locator('#result')).toHaveText('You successfully clicked an alert');
@@ -34,6 +36,7 @@ test.describe('Station rotation', () => {
 
   test('Station 3 - new tab / popup', async ({ page }) => {
     await page.goto(`${heroku}/windows`);
+    // Why start waiting first: the popup can open before an await placed after the click would start listening.
     const popupPromise = page.waitForEvent('popup');
     await page.getByRole('link', { name: 'Click Here' }).click();
     const popup = await popupPromise;
@@ -59,6 +62,7 @@ test.describe('Station rotation', () => {
 
   test('Bonus - file download', async ({ page }) => {
     await page.goto(`${heroku}/download`);
+    // Same pattern: listen for the download, then click, then await the promise.
     const downloadPromise = page.waitForEvent('download');
     await page.locator('.example a').first().click();
     const download = await downloadPromise;
